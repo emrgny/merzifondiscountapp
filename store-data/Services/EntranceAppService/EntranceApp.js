@@ -8,11 +8,8 @@ const EnteranceApp = async (dispatch) => {
     if (!isConnected) return { success: false };
 
     const { isValid, decodedToken } = await ControlJwtToken();
-    if (!isValid) {
-      return { success: false };
-    }
-    console.log("nuraya gelindi");
-    await EntranceApiRequests(dispatch, decodedToken.sub);
+
+    await EntranceApiRequests(dispatch);
 
     return { success: true };
   } catch (error) {

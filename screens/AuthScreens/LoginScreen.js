@@ -7,6 +7,8 @@ import {
   Image,
   ImageBackground,
   TouchableOpacity,
+  Platform,
+  KeyboardAvoidingView,
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -22,6 +24,16 @@ const LoginScreen = ({ navigation, setIsAuthenticated }) => {
   const dispatch = useDispatch();
   const loginState = useSelector((state) => state.LoginStateSlicer);
 
+  const handleGuestLogin = async () => {
+    // misafir girişi → token varsa sil
+    await AsyncStorage.removeItem("token");
+
+    // Drawer’a reset at → geri tuşuna basınca Login’e dönmesin
+    navigation.reset({
+      index: 0,
+      routes: [{ name: "Drawer" }],
+    });
+  };
   const handleRegister = () => {
     navigation.navigate("Register");
   };
@@ -32,11 +44,11 @@ const LoginScreen = ({ navigation, setIsAuthenticated }) => {
         const result = await LoginRequest(Email, Password);
 
         if (result.access_token) {
-          console.log("Login başarılı", result);
           await AsyncStorage.setItem("token", result.access_token);
-          console.log("Token kaydedildi", await AsyncStorage.getItem("token"));
+
           await EnteranceApp(dispatch);
-          setIsAuthenticated(true);
+
+          navigation.navigate("Drawer");
           dispatch(setLoginState({ error: null })); // Hata varsa temizle
         } else {
           dispatch(setLoginState({ error: "Giriş başarısız oldu." }));
@@ -57,55 +69,71 @@ const LoginScreen = ({ navigation, setIsAuthenticated }) => {
       style={styles.backgroundImage}
       resizeMode="cover"
     >
-      <View style={styles.container}>
-        <View style={styles.imageContainer}>
-          <Image
-            source={require("../../assets/Logo.jpg")}
-            style={{ width: 200, height: 200, marginVertical: 30 }}
-          />
-        </View>
-        <View style={styles.formContainer}>
-          <TextInput
-            style={styles.input}
-            placeholder="Email"
-            placeholderTextColor={"gray"}
-            value={Email}
-            onChangeText={setEmail}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Şifre"
-            placeholderTextColor={"gray"}
-            secureTextEntry
-            value={Password}
-            onChangeText={setPassword}
-          />
-          {loginState.error && (
-            <Text style={styles.error}>{loginState.error}</Text>
-          )}
+      <KeyboardAvoidingView
+        style={{ flex: 1, width: "100%" }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.select({ ios: 80, android: 0 })}
+      >
+        <View style={styles.container}>
+          <View style={styles.imageContainer}>
+            <Image
+              source={require("../../assets/Logo.jpg")}
+              style={{ width: 200, height: 200, marginVertical: 30 }}
+            />
+          </View>
+          <View style={styles.formContainer}>
+            <TextInput
+              style={styles.input}
+              placeholder="Email"
+              placeholderTextColor={"gray"}
+              value={Email}
+              onChangeText={setEmail}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Şifre"
+              placeholderTextColor={"gray"}
+              secureTextEntry
+              value={Password}
+              onChangeText={setPassword}
+            />
+            {loginState.error && (
+              <Text style={styles.error}>{loginState.error}</Text>
+            )}
 
-          <View style={styles.buttonsContainer}>
-            <View style={styles.buttonContainer}>
-              <TouchableOpacity
-                title="Üye Ol"
-                onPress={handleRegister}
-                style={styles.buttons}
-              >
-                <Text style={styles.buttonsText}>Üye Ol</Text>
-              </TouchableOpacity>
+            <View style={styles.buttonsContainer}>
+              <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                  title="Üye Ol"
+                  onPress={handleRegister}
+                  style={styles.buttons}
+                >
+                  <Text style={styles.buttonsText}>Üye Ol</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                  title="GİRİŞ Yap"
+                  onPress={handleLogin}
+                  style={styles.buttons}
+                >
+                  <Text style={styles.buttonsText}>Giriş Yap</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-            <View style={styles.buttonContainer}>
+            <View style={styles.guestButtonWrapper}>
               <TouchableOpacity
-                title="GİRİŞ Yap"
-                onPress={handleLogin}
-                style={styles.buttons}
+                onPress={handleGuestLogin}
+                style={styles.guestButton}
               >
-                <Text style={styles.buttonsText}>Giriş Yap</Text>
+                <Text style={styles.guestButtonText}>
+                  Misafir Olarak Giriş Yap
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </ImageBackground>
   );
 };
@@ -167,11 +195,34 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 10,
+    borderWidth: 1,
   },
   buttonsText: {
     textAlign: "center",
     padding: 10,
     fontSize: 20,
+  },
+  guestButtonWrapper: {
+    position: "absolute",
+    bottom: -40, // ekranın en altında
+    left: 0,
+    right: 0,
+    alignItems: "center",
+  },
+
+  guestButton: {
+    backgroundColor: "#154869",
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    width: "80%",
+    alignItems: "center",
+  },
+
+  guestButtonText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "600",
   },
 });
 

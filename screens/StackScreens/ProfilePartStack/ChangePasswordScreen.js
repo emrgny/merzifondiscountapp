@@ -8,6 +8,7 @@ import {
   ScrollView,
   Platform,
   StyleSheet,
+  Alert,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import NavbarStack from "../../../components/StackNavbar/NavbarStack";
@@ -18,6 +19,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const ChangePasswordScreen = () => {
   const dispatch = useDispatch();
+  const [passwordChangeState, setPasswordChangeState] = useState(false);
   const [userData, setUserData] = useState({
     Id: null,
     currentPassword: "",
@@ -26,15 +28,33 @@ const ChangePasswordScreen = () => {
   });
 
   const handleChangePassword = async () => {
+    // 1) double-click guard
+    if (passwordChangeState) return;
+
     if (userData.newPassword !== userData.confirmNewPassword) {
-      alert("Yeni şifreler eşleşmiyor!");
+      Alert.alert("Uyarı", "Yeni şifreler eşleşmiyor!");
       return;
-    } else {
-      await dispatch(ChangePasswordRequest(userData));
-      alert("Şifre başarıyla değiştirildi!");
+    }
+
+    try {
+      // ilk tıkta kilitle
+      setPasswordChangeState(true);
+
+      const res = await ChangePasswordRequest(userData);
+      Alert.alert("Bilgi", res?.message);
+
+      // 2) TEKRAR AÇMA: İSTEMİYORSUN → setPasswordChangeState(false) YOK!
+      // istersen burada navigate edebilirsin
+      // navigation.goBack();
+      setPasswordChangeState(false);
+    } catch (err) {
+      console.error("ChangePasswordRequest error:", err);
+      const msg = err?.response?.data?.message || "Şifre değiştirilemedi.";
+      Alert.alert("Hata", msg);
+
+      // yine de tekrar açma istemiyorsun → setPasswordChangeState(false) KOYMUYORUZ
     }
   };
-
   useEffect(() => {
     const fetchToken = async () => {
       try {
@@ -98,10 +118,16 @@ const ChangePasswordScreen = () => {
 
           <View style={styles.bottomButtonContainer}>
             <TouchableOpacity
-              style={styles.button}
+              disabled={passwordChangeState}
+              style={[
+                styles.button,
+                passwordChangeState && { opacity: 0.6 }, // görsel feedback
+              ]}
               onPress={handleChangePassword}
             >
-              <Text style={styles.buttonText}>Şifreyi Güncelle</Text>
+              <Text style={styles.buttonText}>
+                {passwordChangeState ? "Gönderiliyor..." : "Şifreyi Güncelle"}
+              </Text>
             </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
@@ -114,6 +140,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#fff",
+    marginTop: Platform.OS === "ios" ? -51 : 0,
   },
   keyboardAvoiding: {
     flex: 1,
@@ -131,6 +158,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginTop: 20,
     marginBottom: 5,
+    color: "black",
   },
   input: {
     height: 48,

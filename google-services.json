@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "208554713260",
+    "project_id": "merzifonindirim-70b22",
+    "storage_bucket": "merzifonindirim-70b22.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:208554713260:android:5321b995b28ea1e769bf09",
+        "android_client_info": {
+          "package_name": "com.emre10.merzifondiscountapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDd2Q2ZfWSxtIC27oJzoQvt9PlfnHF4y2E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

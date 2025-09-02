@@ -2,7 +2,6 @@ import AuthApiClient from "../../Config/AuthConfig";
 import qs from "qs";
 
 const LoginRequest = async (email, password) => {
-  console.log("LoginRequest çalıştı", email, password);
   const data = qs.stringify({
     username: email,
     password: password,

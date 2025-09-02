@@ -4,7 +4,6 @@ import { setCompanies } from "./GetCompaniesSlicer";
 const GetCompanies = () => async (dispatch) => {
   try {
     const response = await GetCompaniesRequest();
-    console.log("GetCompanies response:", response);
 
     dispatch(setCompanies(response));
   } catch (error) {

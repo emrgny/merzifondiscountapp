@@ -1,7 +1,7 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export const COUPON_BASE_URL = "http://77.245.156.129:60";
+export const COUPON_BASE_URL = "https://coupon.merzifon-indirim.com";
 
 const CouponApiClient = axios.create({
   baseURL: COUPON_BASE_URL, // BURADA /api YOK !!!

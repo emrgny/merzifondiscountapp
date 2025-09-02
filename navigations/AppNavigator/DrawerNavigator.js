@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
 import {
   createDrawerNavigator,
@@ -6,11 +6,11 @@ import {
   DrawerItemList,
 } from "@react-navigation/drawer";
 import BottomTabsNavigator from "./BottomTabsNavigator";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import SignOutScreen from "../../screens/AuthScreens/SignOutScreen";
 import NavbarNavigator from "../../components/HomeNavbar/NavbarNavigator.js";
-
+import { USER_INFO_BASE_URL } from "../../api/Config/UserInfoConfig.js";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 const Drawer = createDrawerNavigator();
 
 const CustomDrawerContent = (props) => {
@@ -25,7 +25,7 @@ const CustomDrawerContent = (props) => {
         {userInfo.imagePath ? (
           <Image
             source={{
-              uri: "https://bcf92f86db9e.ngrok-free.app" + userInfo.imagePath,
+              uri: USER_INFO_BASE_URL + userInfo.imagePath,
             }}
             style={styles.avatar}
           />
@@ -50,12 +50,15 @@ const CustomDrawerContent = (props) => {
 };
 
 const DrawerNavigator = ({ setIsAuthenticated }) => {
-  const dispatch = useDispatch();
+  const [hasToken, setHasToken] = useState(false);
 
-  const removetoken = async () => {
-    await AsyncStorage.removeItem("token");
-  };
-
+  useEffect(() => {
+    let mounted = true;
+    AsyncStorage.getItem("token").then((t) => mounted && setHasToken(!!t));
+    return () => {
+      mounted = false;
+    };
+  }, []);
   return (
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}
@@ -74,9 +77,7 @@ const DrawerNavigator = ({ setIsAuthenticated }) => {
         name="Signout"
         component={SignOutScreen}
         initialParams={{ setIsAuthenticated }}
-        options={{
-          drawerLabel: "Çıkış Yap",
-        }}
+        options={{ drawerLabel: hasToken ? "Çıkış Yap" : "Oturum Aç" }}
       />
     </Drawer.Navigator>
   );

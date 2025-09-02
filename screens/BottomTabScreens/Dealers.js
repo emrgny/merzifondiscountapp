@@ -14,6 +14,7 @@ import { useSelector, useDispatch } from "react-redux";
 import GetCompanies from "../../store-data/Services/CompanyServices/GetAllCompaniesServices/GetCompaniesAction";
 import { useNavigation } from "@react-navigation/native";
 import { COMPANY_BASE_URL } from "../../api/Config/CompanyConfig";
+
 const IMAGE_BASE_URL = COMPANY_BASE_URL;
 const truncateText = (text, maxLength = 300) => {
   if (!text) return "";
@@ -24,6 +25,9 @@ const Card = ({ item, navigation }) => {
   const imageUrl = IMAGE_BASE_URL + item.companyImagePath;
   return (
     <View style={styles.card}>
+      <View style={styles.badgeContainer}>
+        <Text style={styles.badgeText}>Reklam</Text>
+      </View>
       <Image
         source={{ uri: imageUrl }}
         style={styles.image}
@@ -70,7 +74,6 @@ const DealerScreen = () => {
     fetchCompanies();
   }, []);
 
-  // Arama filtresi (isim veya açıklama)
   const filteredCompanies = companies.filter((company) => {
     const search = searchText.toLowerCase();
     const nameMatch = company.companyName?.toLowerCase().includes(search);
@@ -82,7 +85,6 @@ const DealerScreen = () => {
 
   return (
     <View style={{ flex: 1 }}>
-      {/* Search Bar */}
       <View style={styles.searchContainer}>
         <Ionicons
           name="search"
@@ -100,14 +102,15 @@ const DealerScreen = () => {
         />
       </View>
 
-      {/* Liste */}
       <FlatList
         contentContainerStyle={{ padding: 16 }}
         data={filteredCompanies}
         keyExtractor={(item) => item.companyId}
         renderItem={({ item }) => <Card item={item} navigation={navigation} />}
         ListEmptyComponent={
-          <Text style={{ textAlign: "center" }}>Bayi bulunamadı.</Text>
+          <Text style={{ textAlign: "center", color: "black" }}>
+            Bayi bulunamadı.
+          </Text>
         }
         refreshing={refreshing}
         onRefresh={fetchCompanies}
@@ -120,6 +123,7 @@ const { width } = Dimensions.get("window");
 
 const styles = StyleSheet.create({
   card: {
+    position: "relative",
     backgroundColor: "#fff",
     borderRadius: 12,
     marginBottom: 20,
@@ -129,6 +133,23 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
+  },
+  badgeContainer: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    backgroundColor: "rgb(255, 149, 47)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    zIndex: 2,
+    elevation: 5,
+  },
+  badgeText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 12,
+    letterSpacing: 0.3,
   },
   image: {
     width: "100%",

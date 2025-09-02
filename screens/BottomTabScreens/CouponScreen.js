@@ -8,48 +8,23 @@ import {
   RefreshControl,
 } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
-import { jwtDecode } from "jwt-decode";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import GetCoupons from "../../store-data/Services/CouponService/GetAllCouponService/GetCouponsAction";
 
 const CouponScreen = () => {
   const dispatch = useDispatch();
 
   const [selectedTab, setSelectedTab] = useState("active");
-  const [userId, setUserId] = useState(null);
+
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
-    const fetchUserIdFromToken = async () => {
-      try {
-        const token = await AsyncStorage.getItem("token");
-        if (token) {
-          const decoded = jwtDecode(token);
-          setUserId(decoded.sub);
-        }
-      } catch (error) {
-        console.error("Token alınırken hata:", error);
-      }
-    };
-
-    fetchUserIdFromToken();
-  }, []);
-
-  useEffect(() => {
-    if (userId) {
-      dispatch(GetCoupons(userId));
-    }
-  }, [dispatch, userId]);
+    dispatch(GetCoupons());
+  }, [dispatch]);
 
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      const token = await AsyncStorage.getItem("token");
-      if (token) {
-        const decoded = jwtDecode(token);
-        const userId = decoded.sub;
-        await dispatch(GetCoupons(userId));
-      }
+      await dispatch(GetCoupons());
     } catch (error) {
       console.error("Yenileme sırasında hata:", error);
     } finally {
@@ -176,6 +151,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   headerText: {
+    color: "black",
     fontWeight: "bold",
     fontSize: 15,
     textAlign: "left",

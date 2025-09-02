@@ -1,7 +1,7 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export const COMPANY_BASE_URL = "http://77.245.156.129:55";
+export const COMPANY_BASE_URL = "https://company.merzifon-indirim.com";
 
 const CompanyApiClient = axios.create({
   baseURL: COMPANY_BASE_URL, // BURADA /api YOK !!!

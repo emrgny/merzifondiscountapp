@@ -11,7 +11,9 @@ const GenderDropdown = ({ selectedValue, onValueChange }) => {
         style={styles.dropdownButton}
         onPress={() => setModalVisible(true)}
       >
-        <Text>{selectedValue || "Cinsiyet Seçiniz"}</Text>
+        <Text style={{ color: "black" }}>
+          {selectedValue || "Cinsiyet Seçiniz"}
+        </Text>
       </TouchableOpacity>
 
       <Modal transparent visible={modalVisible} animationType="fade">
@@ -29,7 +31,7 @@ const GenderDropdown = ({ selectedValue, onValueChange }) => {
                 }}
                 style={styles.option}
               >
-                <Text>{option}</Text>
+                <Text style={{ color: "black" }}>{option}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -60,6 +62,10 @@ const styles = StyleSheet.create({
   },
   option: {
     paddingVertical: 10,
+    color: "black",
+  },
+  dropdownText: {
+    color: "black",
   },
 });
 

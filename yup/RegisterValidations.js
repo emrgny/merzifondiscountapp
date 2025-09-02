@@ -7,9 +7,6 @@ const RegisterValidations = Yup.object().shape({
   email: Yup.string()
     .email("Geçerli bir email giriniz.")
     .required("Email zorunludur."),
-  phoneNumber: Yup.string()
-    .matches(/^\+?[0-9]{10}$/, "Geçerli telefon numarası giriniz. (10 haneli)")
-    .required("Telefon numarası zorunludur."),
   password: Yup.string()
     .min(6, "Şifre en az 6 karakter olmalı.")
     .required("Şifre zorunludur."),
@@ -22,9 +19,6 @@ const RegisterValidations = Yup.object().shape({
       "Cinsiyet Erkek veya Kadın olmalı."
     )
     .required("Cinsiyet zorunludur."),
-  birthDate: Yup.date()
-    .max(new Date(), "Doğum tarihi gelecekte olamaz.")
-    .required("Doğum tarihi zorunludur."),
   kvkkAccepted: Yup.boolean().oneOf([true], "KVKK metnini onaylamalısınız."),
   rizaAccepted: Yup.boolean().oneOf(
     [true],

@@ -2,29 +2,57 @@
   "expo": {
     "name": "merzifonindirim",
     "slug": "merzifondiscountapp",
-    "version": "1.0.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.emreguney.merzifonindirim",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": ["remote-notification"],
+        "FirebaseAppDelegateProxyEnabled": true,
+        "NSCameraUsageDescription": "Profil fotoğrafı çekmek ve kampanya görselleri oluşturmak için kameraya erişim gerekiyor.",
+        "NSPhotoLibraryUsageDescription": "Fotoğraflarınıza kupon ekran görüntüsü ve profil resmi seçmek için erişmemiz gerekiyor.",
+        "NSPhotoLibraryAddUsageDescription": "Kupon/afiş görsellerini Fotoğraflar’a kaydetmek için izin gerekiyor.",
+        "NSMicrophoneUsageDescription": "Video veya sesli içerik oluşturmak için mikrofona erişim gerekiyor.",
+        "NSLocationWhenInUseUsageDescription": "Size en yakın kampanya ve indirimleri gösterebilmek için konumunuza ihtiyaç duyuyoruz.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Uygulama arka planda çalışırken bile yakınınızdaki fırsatları bildirmek için konum erişimi gerekiyor.",
+        "NSLocationAlwaysUsageDescription": "Konum servislerine sürekli erişim, size yakın indirimleri bulmak için kullanılır.",
+        "NSCalendarsUsageDescription": "Etkinlik veya kampanyaları takviminize ekleyebilmek için takvim erişimi gerekiyor.",
+        "NSRemindersUsageDescription": "Kampanyalar için hatırlatıcı eklemek amacıyla hatırlatıcı erişimi gerekiyor.",
+        "NSContactsUsageDescription": "Arkadaşlarınızı davet edebilmeniz için rehbere erişim gerekiyor.",
+        "NSBluetoothAlwaysUsageDescription": "Yakın çevredeki cihazlarla bağlantı kurmak için Bluetooth erişimi gerekiyor.",
+        "NSBluetoothPeripheralUsageDescription": "Yakındaki cihazlarla kupon paylaşımı için Bluetooth kullanılıyor.",
+        "NSFaceIDUsageDescription": "Hesabınıza hızlı ve güvenli giriş yapabilmeniz için Face ID kullanılacak."
+      }
     },
+    "plugins": [
+      "expo-notifications",
+      "@react-native-firebase/app",
+      ["@react-native-firebase/messaging", { "iosAutoInitEnabled": true }],
+      ["expo-build-properties", { "ios": { "useFrameworks": "static" } }]
+    ],
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
+      "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
       "package": "com.emre10.merzifondiscountapp",
       "config": {
         "cleartextTraffic": true
-      }
+      },
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png"

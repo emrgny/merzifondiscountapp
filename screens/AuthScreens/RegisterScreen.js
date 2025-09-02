@@ -14,12 +14,12 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Formik } from "formik";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import RegisterRequest from "../../api/Services/AuthRequests/RegisterRequest";
 import kvkkText from "../../assets/Kvkk";
 import acikRiza from "../../assets/acik_riza";
 import RegisterValidations from "../../yup/RegisterValidations.js"; // yup şeması
 import GenderDropdown from "../../components/DropDowns/ProfileScreen/GenderDropdown.js";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const RegisterScreen = () => {
   const navigation = useNavigation();
@@ -27,8 +27,8 @@ const RegisterScreen = () => {
   // Modal görünürlük state'leri
   const [kvkkModalVisible, setKvkkModalVisible] = useState(false);
   const [rizaModalVisible, setRizaModalVisible] = useState(false);
-  const [showDatePicker, setShowDatePicker] = useState(false);
   const [successMessage, setSuccessMessage] = useState(false);
+
   // Formik submit fonksiyonu
   const handleRegister = async (values, { setSubmitting, setErrors }) => {
     try {
@@ -36,12 +36,8 @@ const RegisterScreen = () => {
         name: values.name,
         surname: values.surname,
         email: values.email,
-        phoneNumber: values.phoneNumber,
         password: values.password,
         gender: values.gender,
-        birthDate: values.birthDate
-          ? new Date(values.birthDate).toISOString().replace("Z", "")
-          : null,
         kvkkAccepted: values.kvkkAccepted,
         rizaAccepted: values.rizaAccepted,
       };
@@ -94,6 +90,7 @@ const RegisterScreen = () => {
         <ScrollView
           contentContainerStyle={styles.scrollContainer}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
           <View style={styles.container}>
             <View style={styles.imageContainer}>
@@ -170,19 +167,6 @@ const RegisterScreen = () => {
 
                   <TextInput
                     style={styles.input}
-                    placeholder="Telefon Numarası"
-                    placeholderTextColor={"gray"}
-                    keyboardType="phone-pad"
-                    onChangeText={handleChange("phoneNumber")}
-                    onBlur={handleBlur("phoneNumber")}
-                    value={values.phoneNumber}
-                  />
-                  {touched.phoneNumber && errors.phoneNumber && (
-                    <Text style={styles.error}>{errors.phoneNumber}</Text>
-                  )}
-
-                  <TextInput
-                    style={styles.input}
                     placeholder="Şifre"
                     placeholderTextColor={"gray"}
                     secureTextEntry
@@ -206,39 +190,7 @@ const RegisterScreen = () => {
                   {touched.passwordRepeat && errors.passwordRepeat && (
                     <Text style={styles.error}>{errors.passwordRepeat}</Text>
                   )}
-                  <TouchableOpacity
-                    onPress={() => setShowDatePicker(true)}
-                    style={[styles.input, { justifyContent: "center" }]}
-                  >
-                    <Text
-                      style={{ color: values.birthDate ? "black" : "gray" }}
-                    >
-                      {values.birthDate
-                        ? new Date(values.birthDate).toISOString().split("T")[0]
-                        : "Doğum Tarihi Seçiniz"}
-                    </Text>
-                  </TouchableOpacity>
-                  {showDatePicker && (
-                    <DateTimePicker
-                      value={
-                        values.birthDate
-                          ? new Date(values.birthDate)
-                          : new Date()
-                      }
-                      mode="date"
-                      display="default"
-                      maximumDate={new Date()}
-                      onChange={(event, selectedDate) => {
-                        setShowDatePicker(Platform.OS === "ios"); // ios'da kalabilir picker
-                        if (selectedDate) {
-                          setFieldValue(
-                            "birthDate",
-                            selectedDate.toISOString()
-                          );
-                        }
-                      }}
-                    />
-                  )}
+
                   <View style={{ marginVertical: 8 }}>
                     <GenderDropdown
                       selectedValue={values.gender}
@@ -344,49 +296,79 @@ const RegisterScreen = () => {
             </Formik>
           </View>
         </ScrollView>
-
         {/* KVKK Modal */}
         <Modal
           visible={kvkkModalVisible}
-          animationType="slide"
-          transparent={true}
+          animationType="fade"
+          transparent
+          statusBarTranslucent
           onRequestClose={() => setKvkkModalVisible(false)}
         >
           <View style={styles.modalOverlay}>
             <View style={styles.modalContainer}>
-              <ScrollView style={{ marginBottom: 20 }}>
-                <Text style={styles.modalTitle}>KVKK Aydınlatma Metni</Text>
-                <Text style={styles.modalText}>{kvkkText}</Text>
-              </ScrollView>
-              <TouchableOpacity
-                onPress={() => setKvkkModalVisible(false)}
-                style={styles.modalButton}
-              >
-                <Text style={styles.modalButtonText}>Kapat</Text>
-              </TouchableOpacity>
+              <Text style={styles.modalTitle}>KVKK Aydınlatma Metni</Text>
+
+              {/* Kaydırılabilir gövde */}
+              <View style={styles.modalBodyWrapper}>
+                <ScrollView
+                  style={styles.modalBody}
+                  contentContainerStyle={styles.modalBodyContent}
+                  showsVerticalScrollIndicator
+                  keyboardShouldPersistTaps="handled"
+                  nestedScrollEnabled
+                  bounces={false}
+                >
+                  <Text style={styles.modalText}>{kvkkText}</Text>
+                </ScrollView>
+              </View>
+
+              {/* Alt sabit footer */}
+              <View style={styles.modalFooter}>
+                <TouchableOpacity
+                  onPress={() => setKvkkModalVisible(false)}
+                  style={styles.modalButton}
+                  activeOpacity={0.9}
+                >
+                  <Text style={styles.modalButtonText}>Kapat</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         </Modal>
-
         {/* Açık Rıza Modal */}
         <Modal
           visible={rizaModalVisible}
-          animationType="slide"
-          transparent={true}
+          animationType="fade"
+          transparent
+          statusBarTranslucent
           onRequestClose={() => setRizaModalVisible(false)}
         >
           <View style={styles.modalOverlay}>
             <View style={styles.modalContainer}>
-              <ScrollView style={{ marginBottom: 20 }}>
-                <Text style={styles.modalTitle}>Açık Rıza Metni</Text>
-                <Text style={styles.modalText}>{acikRiza}</Text>
-              </ScrollView>
-              <TouchableOpacity
-                onPress={() => setRizaModalVisible(false)}
-                style={styles.modalButton}
-              >
-                <Text style={styles.modalButtonText}>Kapat</Text>
-              </TouchableOpacity>
+              <Text style={styles.modalTitle}>Açık Rıza Metni</Text>
+
+              <View style={styles.modalBodyWrapper}>
+                <ScrollView
+                  style={styles.modalBody}
+                  contentContainerStyle={styles.modalBodyContent}
+                  showsVerticalScrollIndicator
+                  keyboardShouldPersistTaps="handled"
+                  nestedScrollEnabled
+                  bounces={false}
+                >
+                  <Text style={styles.modalText}>{acikRiza}</Text>
+                </ScrollView>
+              </View>
+
+              <View style={styles.modalFooter}>
+                <TouchableOpacity
+                  onPress={() => setRizaModalVisible(false)}
+                  style={styles.modalButton}
+                  activeOpacity={0.9}
+                >
+                  <Text style={styles.modalButtonText}>Kapat</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         </Modal>
@@ -508,12 +490,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
+    height: 250,
   },
   modalContainer: {
     backgroundColor: "rgba(255, 117, 24, 0.95)",
     borderRadius: 10,
+    borderWidth: 1,
     width: "90%",
-    maxHeight: "80%",
+    maxHeight: "61%",
     padding: 20,
   },
   modalTitle: {
@@ -531,7 +515,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     alignItems: "center",
-    marginTop: 10,
+    marginTop: 2,
   },
   modalButtonText: {
     color: "#FF7518",

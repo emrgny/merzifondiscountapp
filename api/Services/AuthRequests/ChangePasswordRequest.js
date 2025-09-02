@@ -6,6 +6,7 @@ const ChangePasswordRequest = async (userData) => {
     "/api/ClientUser/ChangePassword",
     userData
   );
+  console.log("ChangePasswordRequest response:", response.data);
   return response.data;
 };
 

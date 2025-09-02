@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Dimensions,
   TextInput,
+  Platform,
 } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
@@ -35,6 +36,9 @@ const Card = ({ item }) => {
 
   return (
     <View style={styles.card}>
+      <View style={styles.badgeContainer}>
+        <Text style={styles.badgeText}>Reklam</Text>
+      </View>
       <Image
         source={{ uri: imageUrl }}
         style={styles.image}
@@ -75,8 +79,6 @@ const CompanyAdvertisementsScreen = ({ route }) => {
     try {
       setRefreshing(true);
       await dispatch(GetAdvertisementByCompanyIDAction(companyId));
-    } catch (err) {
-      console.error("Yenileme hatası:", err);
     } finally {
       setRefreshing(false);
     }
@@ -136,8 +138,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#fff",
+    marginTop: Platform.OS === "ios" ? -51 : 0,
   },
   card: {
+    position: "relative",
     backgroundColor: "#fff",
     borderRadius: 12,
     marginBottom: 20,
@@ -147,6 +151,23 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
+  },
+  badgeContainer: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    backgroundColor: "rgb(255, 149, 47)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    zIndex: 2,
+    elevation: 5,
+  },
+  badgeText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 12,
+    letterSpacing: 0.3,
   },
   image: {
     width: "100%",

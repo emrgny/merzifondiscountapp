@@ -1,7 +1,8 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export const ADVERTISEMENT_BASE_URL = "http://77.245.156.129:70";
+export const ADVERTISEMENT_BASE_URL =
+  "https://advertisement.merzifon-indirim.com";
 
 const AdvertisementApiClient = axios.create({
   baseURL: ADVERTISEMENT_BASE_URL, // BURADA /api YOK !!!
@@ -15,7 +16,6 @@ AdvertisementApiClient.interceptors.request.use(async (config) => {
   try {
     const token = await AsyncStorage.getItem("token");
     if (token) {
-      console.log("→ Reklam token:", token);
       config.headers.Authorization = `Bearer ${token}`;
     }
   } catch (error) {

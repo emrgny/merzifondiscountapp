@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  RefreshControl,
 } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import GetAdvertisements from "../../store-data/Services/AdvertisementService/GetAllAdvertisementServices/GetAdvertisementsAction";
@@ -20,7 +19,6 @@ import { TextInput } from "react-native-gesture-handler";
 import { Ionicons } from "@expo/vector-icons";
 import { ADVERTISEMENT_BASE_URL } from "../../api/Config/AdvertisementConfig";
 
-// Dayjs ayarları
 dayjs.extend(relativeTime);
 dayjs.extend(utc);
 dayjs.locale("tr");
@@ -34,6 +32,9 @@ const Card = ({ item }) => {
 
   return (
     <View style={styles.card}>
+      <View style={styles.badgeContainer}>
+        <Text style={styles.badgeText}>Reklam</Text>
+      </View>
       <Image
         source={{ uri: imageUrl }}
         style={styles.image}
@@ -63,7 +64,6 @@ const Card = ({ item }) => {
 
 const HomeScreen = () => {
   const dispatch = useDispatch();
-
   const advertisements = useSelector((state) => state.AllAdvertisements);
   const [refreshing, setRefreshing] = useState(false);
   const [searchText, setSearchText] = useState("");
@@ -72,8 +72,6 @@ const HomeScreen = () => {
     try {
       setRefreshing(true);
       await dispatch(GetAdvertisements());
-    } catch (err) {
-      console.error("Yenileme sırasında hata:", err);
     } finally {
       setRefreshing(false);
     }
@@ -83,7 +81,6 @@ const HomeScreen = () => {
     fetchAds();
   }, []);
 
-  // Reklamları filtreleme: başlık veya şirket adına göre
   const filteredAds = advertisements.filter((item) => {
     const searchLower = searchText.toLowerCase();
     const titleMatch = item.mainTitle.toLowerCase().includes(searchLower);
@@ -94,39 +91,38 @@ const HomeScreen = () => {
   });
 
   return (
-    <>
-      <View style={{ flex: 1 }}>
-        {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <Ionicons
-            name="search"
-            size={20}
-            color="#888"
-            style={{ marginRight: 8 }}
-          />
-          <TextInput
-            placeholder="Reklam başlığı veya şirket adı ara..."
-            placeholderTextColor="rgb(255, 149, 47);"
-            style={styles.searchInput}
-            value={searchText}
-            onChangeText={setSearchText}
-            clearButtonMode="while-editing"
-          />
-        </View>
-
-        <FlatList
-          contentContainerStyle={{ padding: 16 }}
-          data={filteredAds}
-          keyExtractor={(item) => item.advertisementsId}
-          renderItem={({ item }) => <Card item={item} />}
-          ListEmptyComponent={
-            <Text style={{ textAlign: "center" }}>Reklam bulunamadı.</Text>
-          }
-          refreshing={refreshing}
-          onRefresh={fetchAds}
+    <View style={{ flex: 1 }}>
+      <View style={styles.searchContainer}>
+        <Ionicons
+          name="search"
+          size={20}
+          color="#888"
+          style={{ marginRight: 8 }}
+        />
+        <TextInput
+          placeholder="Kampanya başlığı veya şirket adı ara..."
+          placeholderTextColor="rgb(255, 149, 47)"
+          style={styles.searchInput}
+          value={searchText}
+          onChangeText={setSearchText}
+          clearButtonMode="while-editing"
         />
       </View>
-    </>
+
+      <FlatList
+        contentContainerStyle={{ padding: 16 }}
+        data={filteredAds}
+        keyExtractor={(item) => item.advertisementsId}
+        renderItem={({ item }) => <Card item={item} />}
+        ListEmptyComponent={
+          <Text style={{ textAlign: "center", color: "black" }}>
+            Reklam bulunamadı.
+          </Text>
+        }
+        refreshing={refreshing}
+        onRefresh={fetchAds}
+      />
+    </View>
   );
 };
 
@@ -134,6 +130,7 @@ const { width } = Dimensions.get("window");
 
 const styles = StyleSheet.create({
   card: {
+    position: "relative",
     backgroundColor: "#fff",
     borderRadius: 12,
     marginBottom: 20,
@@ -143,6 +140,23 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
+  },
+  badgeContainer: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    backgroundColor: "rgb(255, 149, 47)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    zIndex: 2,
+    elevation: 5,
+  },
+  badgeText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 12,
+    letterSpacing: 0.3,
   },
   image: {
     width: "100%",
@@ -200,7 +214,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 8,
     margin: 10,
-
     shadowColor: "#000",
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -209,8 +222,8 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 16,
-    color: "rgb(255, 149, 47);",
-    paddingVertical: 0, // TextInput dikey ortalanması için
+    color: "rgb(255, 149, 47)",
+    paddingVertical: 0,
   },
 });
 

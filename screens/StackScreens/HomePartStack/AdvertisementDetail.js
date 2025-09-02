@@ -8,6 +8,8 @@ import {
   Image,
   ScrollView,
   Dimensions,
+  Modal,
+  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
@@ -16,17 +18,25 @@ import GetAdvertisementByID from "../../../store-data/Services/AdvertisementServ
 import { ADVERTISEMENT_BASE_URL } from "../../../api/Config/AdvertisementConfig";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import TakeCouponRequest from "../../../api/Services/CouponRequests/TakeCouponRequest";
+import { Alert } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 const { width } = Dimensions.get("window");
-const imageHeight = width * (16 / 9);
+const imageHeight = width * (16 / 9) * 0.7;
 
 const AdvertisementDetail = ({ route }) => {
   const dispatch = useDispatch();
+  const navigation = useNavigation();
   const { advertisementId } = route.params;
   const advertisement = useSelector((state) => state.GetAdvertisementByID);
 
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [imageModalVisible, setImageModalVisible] = useState(false);
+  const [modalIndex, setModalIndex] = useState(0);
+  const [loading, setLoading] = useState(false);
+
   useEffect(() => {
     dispatch(GetAdvertisementByID(advertisementId));
-  }, [advertisementId]);
+  }, [dispatch, advertisementId]);
 
   if (!advertisement || !advertisement.contents) return null;
 
@@ -38,22 +48,45 @@ const AdvertisementDetail = ({ route }) => {
     ["Title", "SubTitle", "Text"].includes(c.contentType)
   );
 
-  const TakeACoupon = async (advertisementId) => {
+  const TakeACoupon = async (advId) => {
+    if (loading) return; // çift tıklamayı engelle
+
+    const token = await AsyncStorage.getItem("token");
+    if (!token) {
+      Alert.alert(
+        "Giriş gerekli",
+        "Kupon almak için giriş yapmanız gerekmektedir.",
+        [
+          { text: "İptal", style: "cancel" },
+          { text: "Giriş Yap", onPress: () => navigation.navigate("Login") },
+        ]
+      );
+      return;
+    }
+
     const userId = await AsyncStorage.getItem("userId");
-    const couponData = {
-      AdvertisementsId: advertisementId,
-      ClientUserId: userId,
-    };
+    if (!userId) {
+      Alert.alert(
+        "Hata",
+        "Kullanıcı bilgisi bulunamadı. Lütfen tekrar giriş yapın."
+      );
+      return;
+    }
 
     try {
-      const response = await TakeCouponRequest(couponData); // dispatch yok
-      alert(response);
+      setLoading(true);
+      const response = await TakeCouponRequest({
+        AdvertisementsId: advId,
+        ClientUserId: userId,
+      });
+      Alert.alert("Bilgi", String(response));
     } catch (error) {
       console.error("Kupon alma hatası:", error);
-      alert("Kupon alınamadı.");
+      Alert.alert("Hata", "Kupon alınamadı.");
+    } finally {
+      setLoading(false);
     }
   };
-
   const renderTextContent = (content, index) => {
     switch (content.contentType) {
       case "Title":
@@ -79,28 +112,75 @@ const AdvertisementDetail = ({ route }) => {
     }
   };
 
+  const handleScroll = (event) => {
+    const offsetX = event.nativeEvent.contentOffset.x;
+    const newIndex = Math.round(offsetX / width);
+    setActiveIndex(newIndex);
+  };
+
+  const openImageModal = (index) => {
+    setModalIndex(index);
+    setImageModalVisible(true);
+  };
+
+  const getItemLayout = (_, index) => ({
+    length: width,
+    offset: width * index,
+    index,
+  });
+
+  const dotsCount = Math.min(imageContents.length, 5);
+
   return (
     <SafeAreaView style={styles.container}>
-      {console.log("Advertisement Detail:", advertisement)}
-      <NavbarStack />
+      <NavbarStack style={{ marginTop: -33 }} />
       <ScrollView style={styles.content}>
-        {/* Resimler yatay kaydırmalı */}
-        <FlatList
-          data={imageContents}
-          horizontal
-          keyExtractor={(_, index) => index.toString()}
-          showsHorizontalScrollIndicator={false}
-          pagingEnabled
-          renderItem={({ item }) => (
-            <Image
-              source={{ uri: ADVERTISEMENT_BASE_URL + item.url }}
-              style={styles.image}
-              resizeMode="contain"
-            />
-          )}
-        />
+        <View style={{ position: "relative" }}>
+          <View style={styles.badgeContainer}>
+            <Text style={styles.badgeText}>Reklam</Text>
+          </View>
 
-        {/* Metin içerikler */}
+          <FlatList
+            data={imageContents}
+            horizontal
+            keyExtractor={(_, index) => index.toString()}
+            showsHorizontalScrollIndicator={false}
+            pagingEnabled
+            onScroll={handleScroll}
+            scrollEventThrottle={16}
+            renderItem={({ item, index }) => (
+              <TouchableOpacity
+                activeOpacity={0.9}
+                onPress={() => openImageModal(index)}
+              >
+                <Image
+                  source={{ uri: ADVERTISEMENT_BASE_URL + item.url }}
+                  style={styles.image}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+            )}
+          />
+        </View>
+
+        <View style={styles.dotsContainer}>
+          {Array.from({ length: dotsCount }).map((_, i) => {
+            const displayIndex =
+              imageContents.length > 5
+                ? Math.round((activeIndex / imageContents.length) * 5)
+                : activeIndex;
+            return (
+              <View
+                key={i}
+                style={[
+                  styles.dot,
+                  { backgroundColor: i === displayIndex ? "#4ECDC4" : "#ccc" },
+                ]}
+              />
+            );
+          })}
+        </View>
+
         <View style={styles.textContentContainer}>
           {textContents.map((content, index) =>
             renderTextContent(content, index)
@@ -108,22 +188,61 @@ const AdvertisementDetail = ({ route }) => {
         </View>
       </ScrollView>
 
-      {/* Alt sabit butonlar */}
       <View style={styles.buttonContainer}>
         <TouchableOpacity
           style={[
             styles.button,
             styles.couponButton,
-            !advertisement.isHasCoupon && { backgroundColor: "#ccc" },
+            loading && {
+              backgroundColor: "#ccc",
+            },
           ]}
           onPress={() => TakeACoupon(advertisementId)}
-          disabled={!advertisement.isHasCoupon}
+          disabled={loading}
         >
           <Text style={styles.buttonText}>
-            {advertisement.isHasCoupon ? "Kupon Al" : "Kuponlar Tükendi"}
+            {loading
+              ? "İşleniyor..."
+              : advertisement.isHasCoupon
+              ? "Kupon Al"
+              : "Kuponlar Tükendi"}
           </Text>
         </TouchableOpacity>
       </View>
+
+      <Modal visible={imageModalVisible} transparent animationType="fade">
+        <View style={styles.modalBackdrop}>
+          <FlatList
+            data={imageContents}
+            horizontal
+            pagingEnabled
+            initialScrollIndex={modalIndex}
+            getItemLayout={getItemLayout}
+            keyExtractor={(_, index) => `m-${index}`}
+            renderItem={({ item }) => (
+              <View
+                style={{
+                  width,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Image
+                  source={{ uri: ADVERTISEMENT_BASE_URL + item.url }}
+                  style={styles.modalImage}
+                  resizeMode="contain"
+                />
+              </View>
+            )}
+          />
+          <TouchableOpacity
+            style={styles.closeBtn}
+            onPress={() => setImageModalVisible(false)}
+          >
+            <Text style={styles.closeText}>Kapat</Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -131,14 +250,15 @@ const AdvertisementDetail = ({ route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    marginTop: Platform.OS === "ios" ? -51 : 0,
   },
   content: {
     flex: 1,
   },
   image: {
-    width: width,
+    width,
     height: imageHeight,
-    borderRadius: 0,
+    borderRadius: 8,
   },
   textContentContainer: {
     padding: 16,
@@ -176,9 +296,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
   },
-  favoriteButton: {
-    backgroundColor: "#FF6B6B",
-  },
   couponButton: {
     backgroundColor: "#4ECDC4",
   },
@@ -186,6 +303,60 @@ const styles = StyleSheet.create({
     color: "white",
     fontWeight: "700",
     fontSize: 16,
+  },
+  dotsContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginVertical: 8,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginHorizontal: 4,
+  },
+  badgeContainer: {
+    position: "absolute",
+    zIndex: 2,
+    top: 8,
+    left: 8,
+    backgroundColor: "rgb(255, 149, 47)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    elevation: 5,
+  },
+  badgeText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 12,
+    letterSpacing: 0.3,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.95)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalImage: {
+    width,
+    height: Dimensions.get("window").height * 0.85,
+  },
+  closeBtn: {
+    position: "absolute",
+    top: 40,
+    right: 20,
+    backgroundColor: "rgba(255,255,255,0.15)",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.3)",
+  },
+  closeText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 14,
   },
 });
 
